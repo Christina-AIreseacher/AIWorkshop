@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neural Networks — Interactive Learning Lab</title>
+<style>
+:root{--bg:#0b1020;--panel:#131b30;--panel2:#18233d;--text:#edf3ff;--muted:#a9b7d0;--line:#2b3b5e;--cyan:#55d6e8;--purple:#a78bfa;--green:#6ee7a8;--orange:#ffbf69}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 80% 0%,#1b2850 0,transparent 35%),var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{padding:64px 22px 48px;text-align:center;border-bottom:1px solid var(--line)}.eyebrow{color:var(--cyan);text-transform:uppercase;letter-spacing:.16em;font-size:.78rem;font-weight:800}
+h1{font-size:clamp(2.3rem,6vw,4.4rem);line-height:1.05;margin:12px 0 18px;letter-spacing:-.04em}header p{max-width:760px;margin:auto;color:var(--muted);font-size:1.12rem}
+nav{position:sticky;top:0;z-index:5;background:#0b1020eF;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:10px}
+nav a{color:var(--muted);text-decoration:none;padding:7px 12px;border-radius:20px;font-size:.9rem}nav a:hover{background:var(--panel2);color:var(--cyan)}
+main{width:min(1120px,calc(100% - 32px));margin:36px auto 80px}.section{margin:0 0 34px;scroll-margin-top:80px}.section-head{display:flex;align-items:end;gap:14px;margin-bottom:16px}.number{color:var(--cyan);font-weight:800;font-size:.9rem}.section h2{font-size:clamp(1.5rem,3vw,2.1rem);margin:0;letter-spacing:-.025em}.lead{color:var(--muted);margin:4px 0 18px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.card{background:linear-gradient(145deg,var(--panel),#10182b);border:1px solid var(--line);border-radius:18px;padding:20px;min-width:0}.card h3{margin:0 0 8px;font-size:1.12rem}.card p{margin:6px 0;color:var(--muted)}.tag{display:inline-block;border:1px solid #36506e;color:var(--cyan);padding:2px 9px;border-radius:20px;font-size:.76rem;font-weight:700;margin-bottom:8px}
+.diagram{width:100%;height:auto;display:block;background:#0c1427;border-radius:14px;border:1px solid #253657}.diagram text{font-family:system-ui,sans-serif}.term-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.term{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px}.term strong{display:block;color:var(--cyan);margin-bottom:4px}.term span{font-size:.92rem;color:var(--muted)}
+.formula{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:#091121;border:1px solid var(--line);padding:12px 14px;border-radius:10px;color:#d8e5ff;overflow-x:auto;margin:12px 0}
+label{display:block;color:var(--muted);font-size:.9rem;margin:12px 0 5px}input[type=number],input[type=range],select{width:100%;accent-color:var(--cyan)}input[type=number],select{background:#0b1428;border:1px solid var(--line);border-radius:9px;padding:10px;color:var(--text)}
+.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.result{background:#0b1428;border:1px solid var(--line);padding:14px;border-radius:12px;margin-top:14px}.result b{color:var(--green)}button{background:var(--cyan);color:#071321;border:0;border-radius:10px;padding:10px 16px;font-weight:800;cursor:pointer;margin-top:12px}button:hover{filter:brightness(1.08)}button.secondary{background:#283958;color:var(--text);border:1px solid #405477}
+canvas{width:100%;height:310px;display:block;background:#0b1428;border:1px solid var(--line);border-radius:14px}.legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:.86rem;margin-top:8px}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.step{display:flex;gap:12px;margin:12px 0}.step .bubble{flex:0 0 30px;height:30px;border-radius:50%;background:#203b58;color:var(--cyan);display:grid;place-items:center;font-weight:800}.step p{margin:0;color:var(--muted)}.step strong{color:var(--text)}
+footer{text-align:center;color:var(--muted);border-top:1px solid var(--line);padding:28px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.term-list{grid-template-columns:repeat(2,minmax(0,1fr))}.section-head{align-items:start;flex-direction:column;gap:2px}.controls{grid-template-columns:1fr}}
+@media(max-width:430px){.term-list{grid-template-columns:1fr}main{width:min(100% - 22px,1120px)}.card{padding:15px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">Interactive learning lab</div>
+  <h1>How Neural Networks Learn</h1>
+  <p>Explore the building blocks of an artificial neural network, see how information flows through layers, and experiment with a tiny neuron and a simple training simulation.</p>
+</header>
+<nav>
+  <a href="#overview">Overview</a><a href="#architecture">Architecture</a><a href="#neuron">A neuron</a><a href="#activation">Activation</a><a href="#learning">Learning</a><a href="#glossary">Glossary</a>
+</nav>
+<main>
+<section class="section" id="overview">
+ <div class="section-head"><span class="number">01 / THE BIG IDEA</span><h2>What is a neural network?</h2></div>
+ <p class="lead">An artificial neural network (ANN) is a computer model inspired loosely by the way biological brains process information. It learns patterns from examples by adjusting numerical values called weights and biases.</p>
+ <div class="grid">
+  <article class="card"><span class="tag">Input → processing → output</span><h3>A pattern-learning system</h3><p>Give a network information (such as image pixels). Layers of connected artificial neurons transform it. The final layer produces a prediction, such as “cat” or “dog”.</p>
+   <svg class="diagram" viewBox="0 0 620 230" role="img" aria-label="Input, neural network, output flow diagram">
+    <defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#55d6e8" stroke-width="1.3"/></marker></defs>
+    <rect x="22" y="72" width="125" height="86" rx="12" fill="#182b49" stroke="#55d6e8"/><text x="84" y="105" text-anchor="middle" fill="#edf3ff" font-size="16" font-weight="700">Input data</text><text x="84" y="128" text-anchor="middle" fill="#a9b7d0" font-size="12">pixels / numbers</text>
+    <path d="M150 115 H208" stroke="#55d6e8" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="216" y="48" width="190" height="134" rx="12" fill="#18233d" stroke="#a78bfa"/><g fill="#a78bfa"><circle cx="255" cy="82" r="9"/><circle cx="255" cy="115" r="9"/><circle cx="255" cy="148" r="9"/><circle cx="310" cy="82" r="9"/><circle cx="310" cy="115" r="9"/><circle cx="310" cy="148" r="9"/><circle cx="365" cy="82" r="9"/><circle cx="365" cy="115" r="9"/><circle cx="365" cy="148" r="9"/></g><g stroke="#65799d" stroke-width="1" opacity=".8"><path d="M264 82L301 82 M264 82L301 115 M264 115L301 82 M264 115L301 148 M264 148L301 115 M264 148L301 148 M319 82L356 82 M319 82L356 115 M319 115L356 82 M319 115L356 148 M319 148L356 115 M319 148L356 148"/></g><text x="311" y="28" text-anchor="middle" fill="#edf3ff" font-size="14" font-weight="700">Neural network</text>
+    <path d="M410 115 H468" stroke="#55d6e8" stroke-width="2" marker-end="url(#arr)"/><rect x="476" y="72" width="122" height="86" rx="12" fill="#18372f" stroke="#6ee7a8"/><text x="537" y="105" text-anchor="middle" fill="#edf3ff" font-size="16" font-weight="700">Prediction</text><text x="537" y="128" text-anchor="middle" fill="#a9b7d0" font-size="12">cat: 92%</text>
+   </svg>
+  </article>
+  <article class="card"><span class="tag">Why use one?</span><h3>Where neural networks help</h3><p>They are useful when rules are difficult to write explicitly but examples are available.</p>
+  <ul style="color:var(--muted);padding-left:20px"><li>Recognising objects in photographs</li><li>Speech recognition and transcription</li><li>Language translation and text generation</li><li>Detecting unusual patterns in data</li><li>Forecasting trends from historical data</li></ul>
+  <p><strong style="color:var(--orange)">Important:</strong> A network learns statistical patterns; it does not automatically understand the world like a human.</p></article>
+ </div>
+</section>
+
+<section class="section" id="architecture">
+ <div class="section-head"><span class="number">02 / THE STRUCTURE</span><h2>Layers and connections</h2></div>
+ <p class="lead">A common feed-forward network has an input layer, one or more hidden layers, and an output layer. Each circle represents an artificial neuron; each line represents a weighted connection.</p>
+ <div class="card">
+  <svg class="diagram" viewBox="0 0 800 390" role="img" aria-label="Neural network with input, hidden and output layers">
+   <g stroke="#405477" stroke-width="1.5" opacity=".8">
+    <path d="M115 100L340 65 M115 100L340 145 M115 100L340 225 M115 100L340 305 M115 195L340 65 M115 195L340 145 M115 195L340 225 M115 195L340 305 M115 290L340 65 M115 290L340 145 M115 290L340 225 M115 290L340 305"/>
+    <path d="M360 65L585 125 M360 65L585 265 M360 145L585 125 M360 145L585 265 M360 225L585 125 M360 225L585 265 M360 305L585 125 M360 305L585 265"/>
+   </g>
+   <g fill="#173d5a" stroke="#55d6e8" stroke-width="2"><circle cx="115" cy="100" r="25"/><circle cx="115" cy="195" r="25"/><circle cx="115" cy="290" r="25"/></g>
+   <g fill="#322b5b" stroke="#a78bfa" stroke-width="2"><circle cx="340" cy="65" r="25"/><circle cx="340" cy="145" r="25"/><circle cx="340" cy="225" r="25"/><circle cx="340" cy="305" r="25"/></g>
+   <g fill="#194437" stroke="#6ee7a8" stroke-width="2"><circle cx="585" cy="125" r="25"/><circle cx="585" cy="265" r="25"/></g>
+   <g fill="#edf3ff" font-size="14" text-anchor="middle"><text x="115" y="105">x₁</text><text x="115" y="200">x₂</text><text x="115" y="295">x₃</text><text x="340" y="70">h₁</text><text x="340" y="150">h₂</text><text x="340" y="230">h₃</text><text x="340" y="310">h₄</text><text x="585" y="130">ŷ₁</text><text x="585" y="270">ŷ₂</text></g>
+   <g fill="#55d6e8" font-size="17" font-weight="700" text-anchor="middle"><text x="115" y="355">Input layer</text></g><g fill="#c4b5fd" font-size="17" font-weight="700" text-anchor="middle"><text x="340" y="355">Hidden layer</text></g><g fill="#6ee7a8" font-size="17" font-weight="700" text-anchor="middle"><text x="585" y="355">Output layer</text></g>
+   <text x="710" y="195" fill="#a9b7d0" font-size="13" text-anchor="middle">Each line</text><text x="710" y="214" fill="#a9b7d0" font-size="13" text-anchor="middle">has a weight</text>
+  </svg>
+  <div class="legend"><span><i class="dot" style="background:var(--cyan)"></i>Input neurons</span><span><i class="dot" style="background:var(--purple)"></i>Hidden neurons</span><span><i class="dot" style="background:var(--green)"></i>Output neurons</span></div>
+ </div>
+ <div class="term-list" style="margin-top:14px">
+  <div class="term"><strong>Input layer</strong><span>Receives the features or measurements supplied to the model.</span></div>
+  <div class="term"><strong>Hidden layer</strong><span>Transforms information and learns useful combinations of features.</span></div>
+  <div class="term"><strong>Output layer</strong><span>Produces the final value, score, or class prediction.</span></div>
+  <div class="term"><strong>Neuron</strong><span>A small computation unit that combines inputs and applies an activation function.</span></div>
+  <div class="term"><strong>Connection</strong><span>A path that carries a value from one neuron to another.</span></div>
+  <div class="term"><strong>Weight</strong><span>A learned number that controls the influence of a connection.</span></div>
+ </div>
+</section>
+
+<section class="section" id="neuron">
+ <div class="section-head"><span class="number">03 / INSIDE ONE NEURON</span><h2>How an artificial neuron calculates</h2></div>
+ <p class="lead">A neuron multiplies each input by its weight, adds the results and a bias, then passes the total through an activation function.</p>
+ <div class="grid">
+  <article class="card">
+   <h3>Neuron calculation</h3>
+   <div class="formula">z = (x₁ × w₁) + (x₂ × w₂) + b</div>
+   <div class="formula">output = activation(z)</div>
+   <div class="controls">
+    <div><label for="x1">Input x₁</label><input id="x1" type="number" value="0.8" step="0.1"></div>
+    <div><label for="w1">Weight w₁</label><input id="w1" type="number" value="0.5" step="0.1"></div>
+    <div><label for="x2">Input x₂</label><input id="x2" type="number" value="0.4" step="0.1"></div>
+    <div><label for="w2">Weight w₂</label><input id="w2" type="number" value="-0.2" step="0.1"></div>
+   </div>
+   <label for="bias">Bias b</label><input id="bias" type="number" value="0.1" step="0.1">
+   <label for="activation">Activation function</label><select id="activation"><option value="sigmoid">Sigmoid</option><option value="relu">ReLU</option><option value="tanh">Tanh</option><option value="linear">Linear (identity)</option></select>
+   <button id="calculate">Calculate neuron output</button>
+   <div class="result" id="neuronResult" aria-live="polite">Weighted sum z = <b>0.42</b><br>Neuron output = <b>0.603</b></div>
+  </article>
+  <article class="card">
+   <h3>What each number means</h3>
+   <div class="step"><div class="bubble">x</div><p><strong>Input (x)</strong><br>The information entering the neuron. For example, a pixel brightness or a person's age.</p></div>
+   <div class="step"><div class="bubble">w</div><p><strong>Weight (w)</strong><br>How strongly an input affects the neuron's calculation. Positive and negative weights influence it in different directions.</p></div>
+   <div class="step"><div class="bubble">b</div><p><strong>Bias (b)</strong><br>An extra adjustable value that shifts the weighted sum, helping the neuron fit patterns.</p></div>
+   <div class="step"><div class="bubble">f</div><p><strong>Activation function (f)</strong><br>Transforms the weighted sum. It allows networks to learn non-linear patterns.</p></div>
+  </article>
+ </div>
+</section>
+
+<section class="section" id="activation">
+ <div class="section-head"><span class="number">04 / ACTIVATION</span><h2>Activation functions</h2></div>
+ <p class="lead">An activation function decides how a neuron's weighted sum is converted into its output. These curves show four common choices.</p>
+ <div class="card">
+  <canvas id="activationChart" width="900" height="340" aria-label="Graph of sigmoid, ReLU, tanh and linear activation functions"></canvas>
+  <div class="legend"><span><i class="dot" style="background:#55d6e8"></i>Sigmoid</span><span><i class="dot" style="background:#a78bfa"></i>ReLU</span><span><i class="dot" style="background:#6ee7a8"></i>Tanh</span><span><i class="dot" style="background:#ffbf69"></i>Linear</span></div>
+ </div>
+ <div class="term-list" style="margin-top:14px">
+  <div class="term"><strong>Sigmoid</strong><span>Maps values to 0–1. Often useful for a binary-classification output.</span></div>
+  <div class="term"><strong>ReLU</strong><span>Returns zero for negative values and the input for positive values. Common in hidden layers.</span></div>
+  <div class="term"><strong>Tanh</strong><span>Maps values to −1–1 and is centred around zero.</span></div>
+ </div>
+</section>
+
+<section class="section" id="learning">
+ <div class="section-head"><span class="number">05 / THE LEARNING PROCESS</span><h2>How does a network learn?</h2></div>
+ <p class="lead">Training means repeatedly making predictions, measuring errors, and adjusting weights and biases to reduce those errors.</p>
+ <div class="grid">
+  <article class="card">
+   <h3>The training loop</h3>
+   <div class="step"><div class="bubble">1</div><p><strong>Forward propagation</strong><br>Input data moves through the network to produce a prediction.</p></div>
+   <div class="step"><div class="bubble">2</div><p><strong>Loss calculation</strong><br>A loss function measures how far the prediction is from the correct answer.</p></div>
+   <div class="step"><div class="bubble">3</div><p><strong>Backpropagation</strong><br>The network calculates how each weight contributed to the error (gradients).</p></div>
+   <div class="step"><div class="bubble">4</div><p><strong>Weight update</strong><br>An optimizer adjusts weights and biases, usually in the direction that reduces loss.</p></div>
+   <p class="formula">new weight = old weight − learning rate × gradient</p>
+  </article>
+  <article class="card">
+   <h3>Try a tiny training simulation</h3>
+   <p>This demo fits a line, <em>y = wx + b</em>, to example points using gradient descent. It illustrates the update process used in larger neural networks.</p>
+   <label for="rate">Learning rate: <strong id="rateValue">0.10</strong></label><input id="rate" type="range" min="0.01" max="0.5" step="0.01" value="0.1">
+   <label for="epochs">Training steps: <strong id="epochValue">40</strong></label><input id="epochs" type="range" min="1" max="100" value="40">
+   <button id="train">Run training</button> <button class="secondary" id="reset">Reset</button>
+   <div class="result" id="trainingResult" aria-live="polite">Press “Run training” to fit the model.</div>
+   <canvas id="trainingChart" width="900" height="310" aria-label="Training data and fitted line"></canvas>
+  </article>
+ </div>
+ <div class="card" style="margin-top:16px">
+  <h3>Key training terms</h3>
+  <div class="term-list">
+   <div class="term"><strong>Dataset</strong><span>Examples used to teach or evaluate the model.</span></div>
+   <div class="term"><strong>Loss function</strong><span>A numerical measure of prediction error.</span></div>
+   <div class="term"><strong>Gradient</strong><span>Indicates how a parameter changes the loss.</span></div>
+   <div class="term"><strong>Learning rate</strong><span>Controls the size of each parameter update.</span></div>
+   <div class="term"><strong>Epoch</strong><span>One complete pass through the training dataset.</span></div>
+   <div class="term"><strong>Optimizer</strong><span>The method used to update model parameters.</span></div>
+  </div>
+ </div>
+</section>
+
+<section class="section" id="glossary">
+ <div class="section-head"><span class="number">06 / QUICK REFERENCE</span><h2>Neural network glossary</h2></div>
+ <div class="term-list">
+  <div class="term"><strong>Feature</strong><span>An input variable or measurable property.</span></div>
+  <div class="term"><strong>Parameter</strong><span>A value learned during training, such as a weight or bias.</span></div>
+  <div class="term"><strong>Inference</strong><span>Using a trained model to make a prediction.</span></div>
+  <div class="term"><strong>Batch</strong><span>A group of training examples processed together.</span></div>
+  <div class="term"><strong>Overfitting</strong><span>When a model memorises training examples and performs poorly on new data.</span></div>
+  <div class="term"><strong>Generalisation</strong><span>How well a model works on data it has not seen before.</span></div>
+  <div class="term"><strong>Deep learning</strong><span>Machine learning using neural networks with multiple layers.</span></div>
+  <div class="term"><strong>Hyperparameter</strong><span>A setting chosen before or during training, such as learning rate.</span></div>
+  <div class="term"><strong>Validation data</strong><span>Data used to check model performance during development.</span></div>
+ </div>
+</section>
+</main>
+<footer>Neural Networks — Interactive Learning Lab · Built with HTML, CSS and JavaScript</footer>
+<script>
+const $ = id => document.getElementById(id);
+function activate(z, type){
+ if(type==='sigmoid') return 1/(1+Math.exp(-z));
+ if(type==='relu') return Math.max(0,z);
+ if(type==='tanh') return Math.tanh(z);
+ return z;
+}
+function calcNeuron(){
+ const x1=Number($('x1').value),w1=Number($('w1').value),x2=Number($('x2').value),w2=Number($('w2').value),b=Number($('bias').value);
+ const z=x1*w1+x2*w2+b, out=activate(z,$('activation').value);
+ $('neuronResult').innerHTML=`Weighted sum z = <b>${z.toFixed(4)}</b><br>Neuron output = <b>${out.toFixed(4)}</b>`;
+}
+$('calculate').addEventListener('click',calcNeuron);
+['x1','w1','x2','w2','bias','activation'].forEach(id=>$(id).addEventListener('input',calcNeuron));
+
+function drawActivation(){
+ const c=$('activationChart'),ctx=c.getContext('2d'),W=c.width,H=c.height;
+ ctx.clearRect(0,0,W,H);const left=55,right=25,top=20,bottom=42,pw=W-left-right,ph=H-top-bottom;
+ const X=x=>left+(x+5)/10*pw,Y=y=>top+(3-y)/6*ph;
+ ctx.strokeStyle='#334766';ctx.lineWidth=1;
+ for(let x=-5;x<=5;x++){ctx.beginPath();ctx.moveTo(X(x),top);ctx.lineTo(X(x),top+ph);ctx.stroke()}
+ for(let y=-3;y<=3;y++){ctx.beginPath();ctx.moveTo(left,Y(y));ctx.lineTo(left+pw,Y(y));ctx.stroke()}
+ ctx.strokeStyle='#8ca0bd';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(X(-5),Y(0));ctx.lineTo(X(5),Y(0));ctx.moveTo(X(0),Y(-3));ctx.lineTo(X(0),Y(3));ctx.stroke();
+ ctx.fillStyle='#a9b7d0';ctx.font='14px system-ui';ctx.fillText('Input (z)',W/2,H-8);ctx.fillText('Output',8,15);
+ const curves=[['#55d6e8',x=>1/(1+Math.exp(-x))],['#a78bfa',x=>Math.max(0,x)],['#6ee7a8',x=>Math.tanh(x)],['#ffbf69',x=>x]];
+ curves.forEach(([color,fn])=>{ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=3;for(let i=0;i<=500;i++){let x=-5+i/50,y=Math.max(-3,Math.min(3,fn(x)));i?ctx.lineTo(X(x),Y(y)):ctx.moveTo(X(x),Y(y))}ctx.stroke()});
+}
+drawActivation();
+
+const points=[{x:0,y:1.1},{x:1,y:2.9},{x:2,y:4.8},{x:3,y:7.2},{x:4,y:8.9},{x:5,y:11.2}];
+let w=0,b=0;
+function drawTraining(){
+ const c=$('trainingChart'),ctx=c.getContext('2d'),W=c.width,H=c.height,L=55,R=25,T=20,B=38,pw=W-L-R,ph=H-T-B;
+ const X=x=>L+x/5.5*pw,Y=y=>T+(12-y)/13*ph;
+ ctx.clearRect(0,0,W,H);ctx.strokeStyle='#334766';ctx.lineWidth=1;
+ for(let y=0;y<=12;y+=3){ctx.beginPath();ctx.moveTo(L,Y(y));ctx.lineTo(W-R,Y(y));ctx.stroke()}
+ ctx.strokeStyle='#8ca0bd';ctx.beginPath();ctx.moveTo(L,T);ctx.lineTo(L,H-B);ctx.lineTo(W-R,H-B);ctx.stroke();
+ ctx.fillStyle='#a9b7d0';ctx.font='14px system-ui';ctx.fillText('x',W/2,H-7);ctx.fillText('y',14,15);
+ ctx.fillStyle='#55d6e8';points.forEach(p=>{ctx.beginPath();ctx.arc(X(p.x),Y(p.y),6,0,Math.PI*2);ctx.fill()});
+ ctx.strokeStyle='#a78bfa';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(X(0),Y(b));ctx.lineTo(X(5.5),Y(w*5.5+b));ctx.stroke();
+}
+function loss(){return points.reduce((s,p)=>s+(w*p.x+b-p.y)**2,0)/points.length}
+function train(){
+ const lr=Number($('rate').value),steps=Number($('epochs').value);
+ for(let i=0;i<steps;i++){
+  let dw=0,db=0;
+  points.forEach(p=>{const err=w*p.x+b-p.y;dw+=2*err*p.x/points.length;db+=2*err/points.length});
+  w-=lr*dw;b-=lr*db;
+ }
+ drawTraining();
+ $('trainingResult').innerHTML=`After <b>${steps}</b> update steps: weight w = <b>${w.toFixed(3)}</b>, bias b = <b>${b.toFixed(3)}</b><br>Mean squared error = <b>${loss().toFixed(4)}</b>`;
+}
+function reset(){w=0;b=0;drawTraining();$('trainingResult').textContent='Model reset. Press “Run training” to fit the data.'}
+$('train').addEventListener('click',train);$('reset').addEventListener('click',reset);
+$('rate').addEventListener('input',()=>$('rateValue').textContent=Number($('rate').value).toFixed(2));
+$('epochs').addEventListener('input',()=>$('epochValue').textContent=$('epochs').value);
+drawTraining();calcNeuron();
+</script>
+</body>
+</html>
